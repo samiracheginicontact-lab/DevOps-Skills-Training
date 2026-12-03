@@ -1,0 +1,88 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: shop
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-classroom-db}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shop -d shop"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:4.0-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: shop
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-classroom-mq}
+    ports:
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  catalog:
+    build: ./services/catalog
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  orders:
+    build: ./services/orders
+    environment:
+      DATABASE_URL: postgresql://shop:${POSTGRES_PASSWORD:-classroom-db}@postgres:5432/shop
+      RABBITMQ_URL: amqp://shop:${RABBITMQ_PASSWORD:-classroom-mq}@rabbitmq:5672/%2F
+      CATALOG_URL: http://catalog:8000
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-classroom-worker-token}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      catalog:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  worker:
+    build: ./services/worker
+    environment:
+      RABBITMQ_URL: amqp://shop:${RABBITMQ_PASSWORD:-classroom-mq}@rabbitmq:5672/%2F
+      ORDERS_URL: http://orders:8000
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-classroom-worker-token}
+      PROCESSING_SECONDS: ${PROCESSING_SECONDS:-5}
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      catalog:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

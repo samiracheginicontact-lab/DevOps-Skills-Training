@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Little Shop · Microservices lab</title><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script></head>
+<body>
+  <header><a class="brand" href="/">little<span>shop</span><span class="brand-dot">.</span></a><span class="lab-label">MICROSERVICES LAB</span><span class="demo-tag">Classroom demo</span></header>
+  <main>
+    <section class="intro"><div><p class="eyebrow">SMALL SHOP. REAL CONNECTIONS.</p><h1>A little order.<br>A whole journey.</h1><p>Pick something for your desk. Follow its journey<br class="desktop"> from your basket to the fulfillment worker.</p></div><div class="journey"><span>Browse</span><i>→</i><span>Place order</span><i>→</i><span>Fulfill</span><small>One shop, three Python services.</small></div></section>
+    <div id="notice" role="status" aria-live="polite"></div>
+    <div class="shop-layout"><section aria-labelledby="catalog-title"><div class="section-heading"><h2 id="catalog-title">The everyday collection</h2><span>6 good things</span></div><div id="products" class="products"><p>Loading the collection…</p></div></section>
+    <aside class="basket"><div class="section-heading"><h2>Your basket</h2><span id="basket-count">0 items</span></div><div id="basket-items"><p class="muted">A good place for your next little find.</p></div><div class="total"><span>Total</span><strong id="basket-total">$0.00</strong></div><button id="checkout" class="primary" disabled>Place order</button><p class="basket-note">Demo orders only. No payment required.</p></aside></div>
+    <section class="orders-section" aria-labelledby="orders-title"><div class="section-heading"><div><p class="eyebrow">BEHIND THE SCENES</p><h2 id="orders-title">Orders in motion</h2></div><span id="refresh-status">Updates every 2 seconds</span></div><div class="order-panel"><table><thead><tr><th>Order</th><th>Items</th><th>Total</th><th>Placed</th><th>Status</th></tr></thead><tbody id="orders"><tr><td colspan="5">Loading orders…</td></tr></tbody></table></div><p class="muted history-note">Showing the latest 50 orders shared by this classroom.</p></section>
+  </main><footer><span>Little Shop · Built to learn.</span><span>Python / RabbitMQ / PostgreSQL</span></footer>
+</body></html>
